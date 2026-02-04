@@ -1,0 +1,593 @@
+/* ========================================================================
+   TODO APP STYLES - TECHNICAL INTERVIEW DEMO
+   ========================================================================
+   
+   CSS ORGANIZATION APPROACH: Plain CSS with BEM-inspired naming
+   
+   WHY PLAIN CSS (vs CSS Modules/Styled Components):
+   1. No build configuration required - keeps setup simple
+   2. Easier to read and explain in interview context
+   3. Demonstrates fundamental CSS knowledge
+   4. BEM naming prevents style conflicts without tooling
+   
+   NAMING CONVENTION: Block__Element--Modifier (simplified)
+   - .todo-app (block)
+   - .todo-item (block)
+   - .btn-primary (modifier)
+   
+   COLOR SCHEME: Professional blue/gray palette
+   - Primary: #3b82f6 (blue) - actions, highlights
+   - Danger: #ef4444 (red) - delete, errors
+   - Background: #f8fafc (light gray) - subtle contrast
+   - Text: #1e293b (dark slate) - readability
+   
+   ======================================================================== */
+
+/* ========== CSS CUSTOM PROPERTIES (VARIABLES) ========== */
+/* 
+   NOTE: CSS variables enable easy theming and consistency
+   EXPLANATION: Defined at :root for global access
+   TRADE-OFF: Slightly more verbose than hardcoded values, but much
+   easier to maintain and modify
+*/
+:root {
+  /* Color palette */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --color-success: #22c55e;
+  
+  /* Neutral colors */
+  --color-bg: #f8fafc;
+  --color-bg-card: #ffffff;
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+  
+  /* Spacing scale (consistent rhythm) */
+  --space-xs: 0.25rem;   /* 4px */
+  --space-sm: 0.5rem;    /* 8px */
+  --space-md: 1rem;      /* 16px */
+  --space-lg: 1.5rem;    /* 24px */
+  --space-xl: 2rem;      /* 32px */
+  
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+}
+
+/* ========== BASE / RESET STYLES ========== */
+/* 
+   NOTE: Minimal reset for consistent cross-browser appearance
+   EXPLANATION: We set box-sizing globally for predictable sizing
+*/
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ========== MAIN CONTAINER ========== */
+/* 
+   NOTE: Main app container with max-width for readability
+   EXPLANATION: 600px is optimal line length for reading
+   Centered with auto margins, padded for mobile edge spacing
+*/
+.todo-app {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+/* ========== HEADER STYLES ========== */
+.todo-header {
+  text-align: center;
+  margin-bottom: var(--space-xl);
+}
+
+.todo-header h1 {
+  margin: 0 0 var(--space-sm) 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-text);
+  /* 
+    NOTE: Letter-spacing slightly tightened for large headings
+    EXPLANATION: Large text looks better with tighter tracking
+  */
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+/* ========== FORM STYLES ========== */
+/* 
+   NOTE: Form layout using CSS Grid for alignment
+   EXPLANATION: Grid provides precise control over form layout
+   Mobile-first: stacks vertically, expands on larger screens
+*/
+.todo-form {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background-color: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  margin-bottom: var(--space-lg);
+}
+
+/* 
+   NOTE: Responsive grid for form fields
+   EXPLANATION: 
+   - Mobile: single column (default)
+   - Desktop (640px+): text input gets more space than priority
+   - fr unit distributes available space proportionally
+*/
+@media (min-width: 640px) {
+  .todo-form {
+    grid-template-columns: 1fr auto auto;
+    align-items: end;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.form-input {
+  padding: var(--space-sm) var(--space-md);
+  font-size: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-card);
+  color: var(--color-text);
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+/* 
+   NOTE: Focus states for accessibility
+   EXPLANATION: Clear visual indicator when input is focused
+   outline-offset creates space between element and focus ring
+*/
+.form-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* 
+   NOTE: Priority input is narrower since it's just a number
+   EXPLANATION: Input width should match expected content length
+*/
+.priority-input {
+  width: 100px;
+}
+
+/* ========== BUTTON STYLES ========== */
+/* 
+   NOTE: Base button styles shared across all buttons
+   EXPLANATION: Common properties extracted to avoid repetition (DRY)
+*/
+.btn {
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.95rem;
+  font-weight: 500;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+/* 
+   NOTE: Subtle scale effect on hover for tactile feedback
+   EXPLANATION: translateY creates "lift" illusion
+*/
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Primary button (Add Task) */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* Delete button */
+.btn-delete {
+  background-color: transparent;
+  color: var(--color-danger);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.85rem;
+}
+
+.btn-delete:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+/* ========== ERROR MESSAGE ========== */
+/* 
+   NOTE: Error message styling with role="alert"
+   EXPLANATION: Red color + icon (implied) indicates error state
+   Padding and background make it noticeable without being harsh
+*/
+.error-message {
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-lg);
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}
+
+/* ========== MISSING PRIORITIES SECTION ========== */
+/* 
+   NOTE: Highlighted section showing available priority slots
+   EXPLANATION: Blue-tinted background differentiates from main list
+   This is "nice to know" information, not the main focus
+*/
+.missing-priorities {
+  padding: var(--space-lg);
+  margin-bottom: var(--space-lg);
+  background-color: rgba(59, 130, 246, 0.05);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: var(--radius-lg);
+}
+
+.missing-priorities h2 {
+  margin: 0 0 var(--space-sm) 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.missing-info {
+  margin: 0 0 var(--space-md) 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* 
+   NOTE: Flexbox with wrap for priority tags
+   EXPLANATION: Tags flow naturally and wrap to next line
+   Gap provides consistent spacing without margin hacks
+*/
+.missing-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.priority-tag {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-sm);
+  background-color: var(--color-primary);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+}
+
+/* ========== TODO LIST SECTION ========== */
+.todo-list-section {
+  background-color: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-lg);
+}
+
+.todo-list-section h2 {
+  margin: 0 0 var(--space-md) 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.task-count {
+  font-weight: 400;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}
+
+/* ========== EMPTY STATE ========== */
+/* 
+   NOTE: Placeholder content when list is empty
+   EXPLANATION: Guides user action, prevents confusion
+   Centered text with muted color indicates non-content
+*/
+.empty-state {
+  text-align: center;
+  padding: var(--space-xl);
+  color: var(--color-text-muted);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+/* ========== TODO LIST ========== */
+/* 
+   NOTE: Remove default list styling
+   EXPLANATION: We're using <ul> for semantics, but styling custom
+*/
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ========== TODO ITEM ========== */
+/* 
+   NOTE: Individual todo item layout
+   EXPLANATION: Flexbox aligns content and delete button
+   Space-between pushes delete to the right edge
+*/
+.todo-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--transition-fast);
+}
+
+/* 
+   NOTE: Hover effect for better interactivity feedback
+   EXPLANATION: Subtle background change indicates clickable area
+*/
+.todo-item:hover {
+  background-color: var(--color-bg);
+}
+
+/* Remove border from last item (cleaner appearance) */
+.todo-item:last-child {
+  border-bottom: none;
+}
+
+.todo-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  /* 
+    NOTE: min-width: 0 fixes flexbox text overflow bug
+    EXPLANATION: Without this, long text won't truncate properly
+  */
+  min-width: 0;
+  flex: 1;
+}
+
+/* 
+   NOTE: Priority badge styling
+   EXPLANATION: Small, visually distinct indicator of priority
+   Using primary color for consistency with theme
+*/
+.priority-badge {
+  flex-shrink: 0; /* Prevent badge from shrinking */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 28px;
+  padding: 0 var(--space-sm);
+  background-color: var(--color-primary);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+
+.todo-text {
+  /* 
+    NOTE: Text truncation for very long todo items
+    EXPLANATION: Prevents layout breaking with reasonable overflow handling
+  */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+/* ========== FOOTER ========== */
+.todo-footer {
+  margin-top: var(--space-lg);
+  text-align: center;
+}
+
+.todo-footer p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* ========== DIALOG / MODAL STYLES ========== */
+/* 
+   NOTE: Overlay backdrop for modal dialog
+   EXPLANATION: Semi-transparent overlay:
+   1. Dims the background to focus attention on dialog
+   2. Prevents interaction with elements behind the dialog
+   3. Creates visual separation (modal "floats" above content)
+*/
+.dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  /* 
+    NOTE: Animation for smooth appearance
+    EXPLANATION: Fade-in makes the modal feel less jarring
+  */
+  animation: fadeIn var(--transition-normal);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 
+   NOTE: Dialog container styling
+   EXPLANATION: White box centered on screen with clear visual hierarchy
+*/
+.dialog {
+  background-color: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-lg);
+  max-width: 420px;
+  width: 90%;
+  /* 
+    NOTE: Slide-up animation
+    EXPLANATION: Combines with overlay fade for polished feel
+  */
+  animation: slideUp var(--transition-normal);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dialog-title {
+  margin: 0 0 var(--space-md) 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dialog-message {
+  margin: 0 0 var(--space-sm) 0;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.dialog-message strong {
+  color: var(--color-primary);
+}
+
+.dialog-explanation {
+  margin: 0 0 var(--space-lg) 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* 
+   NOTE: Dialog action buttons container
+   EXPLANATION: Flexbox with gap for consistent button spacing
+   justify-content: flex-end puts buttons on the right (standard UX pattern)
+*/
+.dialog-actions {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+}
+
+/* Secondary button (Cancel) */
+.btn-secondary {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-border);
+}
+
+/* ========== RESPONSIVE ADJUSTMENTS ========== */
+/* 
+   NOTE: Mobile-specific adjustments
+   EXPLANATION: Tighter spacing on small screens
+   Uses 480px breakpoint for small phones
+*/
+@media (max-width: 480px) {
+  .todo-app {
+    padding: var(--space-md);
+  }
+  
+  .todo-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .priority-input {
+    width: 100%;
+  }
+  
+  .todo-item {
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  
+  .todo-content {
+    flex-basis: 100%;
+  }
+  
+  .btn-delete {
+    margin-left: auto;
+  }
+}
+
+/* 
+   NOTE: Reduced motion for accessibility
+   EXPLANATION: Some users have vestibular disorders where motion
+   can cause discomfort. This media query respects their preference.
+*/
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
